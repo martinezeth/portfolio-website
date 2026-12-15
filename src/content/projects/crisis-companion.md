@@ -1,7 +1,7 @@
 ---
 title: "Crisis Companion"
 summary: "Live map of local disasters with community reports, built on React, Leaflet and Supabase."
-order: 10
+order: 20
 featured: false
 eyebrow: "Senior project · 2024"
 panel: "#22406B"

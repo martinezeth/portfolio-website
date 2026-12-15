@@ -1,7 +1,7 @@
 ---
 title: "Manual Image Classifier"
 summary: "The labeling tool from the eclipse research. Keyboard-driven classification over SSH, with labeled batches syncing to teammates' machines for training."
-order: 20
+order: 10
 featured: false
 eyebrow: "Eclipse research tooling · Python"
 panel: "#3A2230"

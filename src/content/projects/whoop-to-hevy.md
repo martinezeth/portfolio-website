@@ -1,6 +1,6 @@
 ---
 title: "Whoop to Hevy Migration"
-summary: "Moved 321 workouts past the limits of the official API by matching 341 movements to Hevy's catalog."
+summary: "Moved 321 workouts past the limits of the official API by matching 341 movements to Hevy's catalog. Now being reworked from a personal script into an open-source tool other people can use."
 order: 30
 featured: false
 eyebrow: "Personal tool · Python"
