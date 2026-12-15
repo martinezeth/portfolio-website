@@ -6,10 +6,10 @@ featured: false
 eyebrow: "Senior project · 2024"
 panel: "#22406B"
 tech: ["React", "Leaflet", "Supabase"]
-gallery:
-  - src: "/images/crisis-companion-map.jpg"
-    alt: "Crisis Companion map with a wildfire marker"
-    kind: "wide"
+# TODO(ethan): add a screenshot here once there is one worth showing; the stat cover is a placeholder.
+stat:
+  value: "Live map"
+  label: "Community disaster reports"
 # TODO(ethan): add the GitHub repo once it is public:
 links: []
 caseStudy: false
