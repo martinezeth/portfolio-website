@@ -1,12 +1,15 @@
 ---
 /**
  * One featured project: text column + media column, alternating sides.
- * Media is the gallery, or the architecture diagram for the assistant
- * (the only project with no screenshots).
+ * Media is the gallery, or a diagram component for the projects that
+ * have no screenshots (see `diagrams` below).
  */
 import type { CollectionEntry } from 'astro:content';
 import Gallery from './Gallery.astro';
 import BedrockDiagram from './BedrockDiagram.astro';
+import AshlineDiagram from './AshlineDiagram.astro';
+
+const diagrams: Record<string, any> = { 'bedrock-chatbot': BedrockDiagram, ashline: AshlineDiagram };
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -19,7 +22,8 @@ const accent = d.accent ?? 'var(--volt)';
 const panel = d.panel ?? '#27292D';
 const flip = index % 2 === 1;
 const caseHref = d.caseStudy ? `/projects/${project.id}/` : null;
-const hasMedia = d.gallery.length > 0 || project.id === 'bedrock-chatbot';
+const Diagram = diagrams[project.id];
+const hasMedia = d.gallery.length > 0 || !!Diagram;
 // Alternate between a gradient and a soft radial glow so adjacent panels differ.
 const background =
   index % 2 === 0
@@ -59,7 +63,7 @@ const background =
       {d.gallery.length > 0 ? (
         <Gallery images={d.gallery} panel={panel} />
       ) : (
-        <BedrockDiagram />
+        <Diagram />
       )}
     </div>
   )}

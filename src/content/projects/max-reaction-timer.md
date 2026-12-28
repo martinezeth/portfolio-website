@@ -1,8 +1,9 @@
 ---
 title: "Max Reaction Timer"
-summary: "A shot timer and reaction trainer on the App Store and Google Play. The interface was designed by the app's non-technical founder; I implemented it to that spec, built the shared logic in Kotlin Multiplatform with native UI on each platform, and owned the full release cycle on both stores."
+summary: "A shot timer and reaction trainer on the App Store and Google Play. The interface was designed by the app's founder. I built the shared logic in Kotlin Multiplatform with native UI on each platform and shipped 12+ releases on both stores."
 order: 40
-featured: true
+featured: false
+eyebrow: "Client app · Kotlin Multiplatform"
 year: "2024–25"
 status: "Shipped · 12+ Releases"
 accent: "#FFD400"

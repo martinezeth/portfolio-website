@@ -3,7 +3,8 @@
  * Filmstrip gallery.
  *
  * Cards sit in a row: phone screenshots in phone frames, wide images on the
- * project's color field (always shown whole), and an optional brand tile.
+ * project's color field (always shown whole), videos with native controls,
+ * and an optional brand tile.
  * The strip shows as many whole cards as fit. Each arrow click moves exactly
  * one card and wraps around at either end.
  * Native scroll-snap does the moving, so swiping works without the script.
@@ -12,8 +13,9 @@
 interface Image {
   src: string;
   alt: string;
-  kind: 'phone' | 'wide' | 'contain' | 'brand';
+  kind: 'phone' | 'wide' | 'contain' | 'brand' | 'video';
   lockup?: string;
+  poster?: string;
   caption?: string;
 }
 interface Props {
@@ -31,6 +33,10 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
       img.kind === 'phone' ? (
         <figure class="card phone">
           <img src={img.src} alt={img.alt} loading="lazy" data-expand />
+        </figure>
+      ) : img.kind === 'video' ? (
+        <figure class="card tile" style={`background:${panel}`}>
+          <video src={img.src} poster={img.poster} controls muted playsinline preload="metadata" aria-label={img.alt}></video>
         </figure>
       ) : img.kind === 'brand' ? (
         <figure class="card brand" style={`background:${panel}`}>
@@ -98,7 +104,8 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     align-items: center;
     justify-content: center;
   }
-  .tile img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+  .tile img, .tile video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+  .tile video { width: 100%; }
 
   .brand {
     width: 148px;

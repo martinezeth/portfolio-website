@@ -14,7 +14,9 @@ const image = z.object({
   alt: z.string(),
   // "phone" = portrait screenshot in a phone frame; "wide" = landscape tile
   // (the whole image is always shown); "brand" = icon + wordmark tile.
-  kind: z.enum(['phone', 'wide', 'contain', 'brand']).default('wide'),
+  kind: z.enum(['phone', 'wide', 'contain', 'brand', 'video']).default('wide'),
+  /** Still frame shown before a video plays. */
+  poster: z.string().optional(),
   // brand only: the wordmark image and the small caption under it.
   lockup: z.string().optional(),
   caption: z.string().optional(),

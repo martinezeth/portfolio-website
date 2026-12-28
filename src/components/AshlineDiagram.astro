@@ -1,0 +1,74 @@
+---
+/** How an Ashline sweep works. Stands in for screenshots until there are good ones. */
+const find = [
+  { k: 'Scan', v: 'gitleaks', sub: 'every commit' },
+  { k: 'Locate', v: 'tracked files', sub: 'renamed and copied too' },
+];
+const out = [
+  { k: 'Check', v: 'provider API', sub: 'revoked · live · unknown' },
+  { k: 'Receipt', v: 'Ed25519 signed', sub: '' },
+  { k: 'PR Gate', v: 'GitHub Action', sub: 'blocks the merge' },
+];
+---
+<div class="diagram m" role="img" aria-label="Pipeline: gitleaks scans every commit and Ashline locates each value in tracked files. Values become handles like SEC-001 so no key reaches a model. The code is rewritten to environment variable lookups and the old value goes into a vault. With approval, the old key is checked against the provider's API, the result is signed as an Ed25519 receipt, and a GitHub Action gates the pull request on it.">
+  <div class="col">
+    {find.map((b) => (
+      <div class="box"><div class="k">{b.k}</div><div class="v">{b.v}</div>{b.sub && <div class="sub">{b.sub}</div>}</div>
+    ))}
+  </div>
+  <div class="col">
+    <div class="box hub"><div class="k">Handles</div><div class="v">SEC-001</div><div class="sub">code redacted · no key leaves</div></div>
+    <div class="box"><div class="k">Rewrite</div><div class="v">env var lookup</div><div class="sub">ten languages</div></div>
+    <div class="box"><div class="k">Vault</div><div class="v">old value kept</div><div class="sub">.env · 1Password · AWS</div></div>
+  </div>
+  <div class="col">
+    {out.map((b) => (
+      <div class="box"><div class="k">{b.k}</div><div class="v">{b.v}</div>{b.sub && <div class="sub">{b.sub}</div>}</div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .diagram {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    align-items: center;
+    padding: 18px;
+    border-radius: 16px;
+    background: #111114;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #C9C9D1;
+    font-size: 10px;
+    height: 100%;
+    min-height: 240px;
+  }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .box { padding: 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.06); }
+  .k { font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: #7F7F8B; }
+  .v { margin-top: 3px; color: #EDEDEF; font-weight: 500; }
+  .sub { margin-top: 4px; opacity: 0.75; }
+  .hub { background: #E2A336; color: #1A1206; text-align: center; }
+  .hub .k { color: rgba(26, 18, 6, 0.7); }
+  .hub .v { color: #1A1206; font-weight: 600; }
+  .hub .sub { opacity: 0.85; }
+
+  @media (min-width: 56rem) {
+    .diagram { gap: 24px; padding: 32px; border-radius: 20px; font-size: 12px; min-height: 420px; }
+    .col { gap: 14px; }
+    .box { padding: 14px 16px; border-radius: 12px; }
+    .k { font-size: 10px; }
+    .hub { padding: 18px 16px; }
+    .diagram::before, .diagram::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .diagram::before { left: calc(33.3% - 12px); }
+    .diagram::after { left: calc(66.6% - 12px); }
+  }
+</style>
