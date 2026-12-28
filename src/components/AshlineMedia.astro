@@ -1,0 +1,114 @@
+---
+/**
+ * Ashline panel media: looping demo video, then the three product screenshots.
+ * Screenshot order is the gallery order after the video.
+ *
+ * To swap the CLI shot, replace these two files and keep the names:
+ *   public/images/ashline-cli.webp
+ *   public/images/ashline-cli-2x.webp
+ */
+const CLI_SCREENSHOT = {
+  src: '/images/ashline-cli.webp',
+  src2x: '/images/ashline-cli-2x.webp',
+};
+interface Shot {
+  src: string;
+  src2x?: string;
+  alt: string;
+  kind: 'phone' | 'wide' | 'contain' | 'brand' | 'video';
+  poster?: string;
+  width?: number;
+  height?: number;
+}
+interface Props {
+  images: Shot[];
+  panel?: string;
+}
+const { images, panel = '#111114' } = Astro.props;
+const video = images.find((img) => img.kind === 'video');
+const shots = images
+  .filter((img) => img.kind !== 'video')
+  .map((shot) =>
+    shot.src === CLI_SCREENSHOT.src
+      ? { ...shot, src: CLI_SCREENSHOT.src, src2x: CLI_SCREENSHOT.src2x }
+      : shot,
+  );
+const width = video?.width ?? 1440;
+const height = video?.height ?? 900;
+---
+<div class="ashline-media" style={`--panel:${panel}`}>
+  {video && (
+    <figure class="frame">
+      <video
+        src={video.src}
+        poster={video.poster}
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        width={width}
+        height={height}
+        aria-label={video.alt}
+      ></video>
+    </figure>
+  )}
+  {shots.map((shot) => (
+    <figure class="frame">
+      <img
+        src={shot.src}
+        srcset={shot.src2x ? `${shot.src} 1x, ${shot.src2x} 2x` : undefined}
+        alt={shot.alt}
+        width={shot.width ?? 1440}
+        height={shot.height ?? 900}
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  ))}
+</div>
+
+<style>
+  .ashline-media {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .frame {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--panel);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+  }
+  video, img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 900;
+    object-fit: contain;
+    background: var(--panel);
+  }
+  @media (min-width: 56rem) {
+    .ashline-media { gap: 20px; }
+    .frame { border-radius: 16px; }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const video of document.querySelectorAll<HTMLVideoElement>('.ashline-media video')) {
+    const sync = () => {
+      if (reduce.matches) {
+        video.pause();
+        video.removeAttribute('autoplay');
+      } else {
+        video.play().catch(() => {});
+      }
+    };
+    sync();
+    reduce.addEventListener('change', sync);
+  }
+</script>

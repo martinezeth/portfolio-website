@@ -1,15 +1,15 @@
 ---
 /**
  * One featured project: text column + media column, alternating sides.
- * Media is the gallery, or a diagram component for the projects that
- * have no screenshots (see `diagrams` below).
+ * Media is the gallery, Ashline's video + screenshots, or a diagram
+ * for a project that has no screenshots (see `diagrams` below).
  */
 import type { CollectionEntry } from 'astro:content';
 import Gallery from './Gallery.astro';
 import BedrockDiagram from './BedrockDiagram.astro';
-import AshlineDiagram from './AshlineDiagram.astro';
+import AshlineMedia from './AshlineMedia.astro';
 
-const diagrams: Record<string, any> = { 'bedrock-chatbot': BedrockDiagram, ashline: AshlineDiagram };
+const diagrams: Record<string, any> = { 'bedrock-chatbot': BedrockDiagram };
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -23,21 +23,25 @@ const panel = d.panel ?? '#27292D';
 const flip = index % 2 === 1;
 const caseHref = d.caseStudy ? `/projects/${project.id}/` : null;
 const Diagram = diagrams[project.id];
-const hasMedia = d.gallery.length > 0 || !!Diagram;
+const isAshline = project.id === 'ashline';
+const hasMedia = d.gallery.length > 0 || !!Diagram || isAshline;
 // Alternate between a gradient and a soft radial glow so adjacent panels differ.
 const background =
   index % 2 === 0
     ? `linear-gradient(135deg, ${panel}cc 0%, var(--surface) 70%)`
     : `radial-gradient(560px 380px at ${flip ? '0% 100%' : '100% 0%'}, ${accent}22, transparent 70%), var(--surface)`;
 ---
-<article class:list={['panel', { flip }]} style={`background:${background}`}>
+<article class:list={['panel', { flip, tall: isAshline }]} style={`background:${background}`}>
   <div class="text">
     <div class="meta m">
       {d.year && <span>{d.year}</span>}
       {d.status && <span style={`color:${accent}`}>{d.status}</span>}
     </div>
     <h3 class="f">{d.title}</h3>
-    <p class="summary">{d.summary}</p>
+    <div class="intro">
+      <p class="summary">{d.summary}</p>
+      {d.detail && <p class="summary">{d.detail}</p>}
+    </div>
     {d.bullets.length > 0 && (
       <ul class="bullets">
         {d.bullets.map((b) => (
@@ -60,7 +64,9 @@ const background =
   </div>
   {hasMedia && (
     <div class="media">
-      {d.gallery.length > 0 ? (
+      {isAshline ? (
+        <AshlineMedia images={d.gallery} panel={panel} />
+      ) : d.gallery.length > 0 ? (
         <Gallery images={d.gallery} panel={panel} />
       ) : (
         <Diagram />
@@ -82,6 +88,7 @@ const background =
   .media { min-width: 0; }
   .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--slate); }
   h3 { font-size: 32px; line-height: 1.02; letter-spacing: -0.025em; }
+  .intro { display: flex; flex-direction: column; gap: 10px; }
   .summary { margin: 0; color: var(--text-2); }
   .bullets { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--text-2); }
   .bullets li { display: flex; gap: 10px; }
@@ -101,6 +108,8 @@ const background =
     .panel.flip { grid-template-columns: minmax(0, 1fr) 420px; }
     .panel.flip .text { order: 2; }
     .panel.flip .media { order: 1; }
+    /* Tall media (Ashline video + screenshots): keep the copy at the top. */
+    .panel.tall .text { justify-content: flex-start; position: sticky; top: 28px; align-self: start; }
     h3 { font-size: 44px; }
     .tags { gap: 8px; }
   }

@@ -17,6 +17,10 @@ const image = z.object({
   kind: z.enum(['phone', 'wide', 'contain', 'brand', 'video']).default('wide'),
   /** Still frame shown before a video plays. */
   poster: z.string().optional(),
+  /** 2x asset for srcset, e.g. "/images/ashline-cli-2x.webp". */
+  src2x: z.string().optional(),
+  width: z.number().optional(),
+  height: z.number().optional(),
   // brand only: the wordmark image and the small caption under it.
   lockup: z.string().optional(),
   caption: z.string().optional(),
@@ -28,6 +32,8 @@ const projects = defineCollection({
     title: z.string(),
     // One or two sentences shown on the home page.
     summary: z.string(),
+    // Optional second paragraph under the summary, same type style.
+    detail: z.string().optional(),
     // Lower sorts first within its group (featured or more).
     order: z.number(),
     // true = big panel under Selected Work; false = card under More Work.
