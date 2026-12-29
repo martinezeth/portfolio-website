@@ -1,13 +1,11 @@
 ---
 /**
  * One featured project: text column + media column, alternating sides.
- * Media is the gallery, Ashline's video + screenshots, or a diagram
- * for a project that has no screenshots (see `diagrams` below).
+ * Media is the gallery, or a diagram for a project with no screenshots.
  */
 import type { CollectionEntry } from 'astro:content';
 import Gallery from './Gallery.astro';
 import BedrockDiagram from './BedrockDiagram.astro';
-import AshlineMedia from './AshlineMedia.astro';
 
 const diagrams: Record<string, any> = { 'bedrock-chatbot': BedrockDiagram };
 
@@ -23,15 +21,14 @@ const panel = d.panel ?? '#27292D';
 const flip = index % 2 === 1;
 const caseHref = d.caseStudy ? `/projects/${project.id}/` : null;
 const Diagram = diagrams[project.id];
-const isAshline = project.id === 'ashline';
-const hasMedia = d.gallery.length > 0 || !!Diagram || isAshline;
+const hasMedia = d.gallery.length > 0 || !!Diagram;
 // Alternate between a gradient and a soft radial glow so adjacent panels differ.
 const background =
   index % 2 === 0
     ? `linear-gradient(135deg, ${panel}cc 0%, var(--surface) 70%)`
     : `radial-gradient(560px 380px at ${flip ? '0% 100%' : '100% 0%'}, ${accent}22, transparent 70%), var(--surface)`;
 ---
-<article class:list={['panel', { flip, tall: isAshline }]} style={`background:${background}`}>
+<article class:list={['panel', { flip }]} style={`background:${background}`}>
   <div class="text">
     <div class="meta m">
       {d.year && <span>{d.year}</span>}
@@ -64,9 +61,7 @@ const background =
   </div>
   {hasMedia && (
     <div class="media">
-      {isAshline ? (
-        <AshlineMedia images={d.gallery} panel={panel} />
-      ) : d.gallery.length > 0 ? (
+      {d.gallery.length > 0 ? (
         <Gallery images={d.gallery} panel={panel} />
       ) : (
         <Diagram />
@@ -108,8 +103,6 @@ const background =
     .panel.flip { grid-template-columns: minmax(0, 1fr) 420px; }
     .panel.flip .text { order: 2; }
     .panel.flip .media { order: 1; }
-    /* Tall media (Ashline video + screenshots): keep the copy at the top. */
-    .panel.tall .text { justify-content: flex-start; position: sticky; top: 28px; align-self: start; }
     h3 { font-size: 44px; }
     .tags { gap: 8px; }
   }
