@@ -3,20 +3,23 @@
  * Filmstrip gallery.
  *
  * Cards sit in a row: phone screenshots in phone frames, wide images on the
- * project's color field (always shown whole), videos with native controls,
+ * project's color field (always shown whole), videos with a poster frame,
  * and an optional brand tile.
  * The strip shows as many whole cards as fit. Each arrow click moves exactly
  * one card and wraps around at either end.
  * Native scroll-snap does the moving, so swiping works without the script.
- * Clicking an image opens it full size.
+ * Clicking an image or video opens it full size.
  */
 interface Image {
   src: string;
+  src2x?: string;
   alt: string;
   kind: 'phone' | 'wide' | 'contain' | 'brand' | 'video';
   lockup?: string;
   poster?: string;
   caption?: string;
+  width?: number;
+  height?: number;
 }
 interface Props {
   images: Image[];
@@ -32,11 +35,26 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     {images.map((img) =>
       img.kind === 'phone' ? (
         <figure class="card phone">
-          <img src={img.src} alt={img.alt} loading="lazy" data-expand />
+          <img src={img.src} alt={img.alt} width={img.width} height={img.height} loading="lazy" data-expand data-full={img.src2x ?? img.src} />
+          {img.caption && <figcaption class="lbl">{img.caption}</figcaption>}
         </figure>
       ) : img.kind === 'video' ? (
         <figure class="card tile" style={`background:${panel}`}>
-          <video src={img.src} poster={img.poster} controls muted playsinline preload="metadata" aria-label={img.alt}></video>
+          <video
+            src={img.src}
+            poster={img.poster}
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            width={img.width ?? 1440}
+            height={img.height ?? 900}
+            aria-label={img.alt}
+            data-slide-video
+            data-expand-video
+            data-full={img.src}
+          ></video>
+          {img.caption && <figcaption class="lbl">{img.caption}</figcaption>}
         </figure>
       ) : img.kind === 'brand' ? (
         <figure class="card brand" style={`background:${panel}`}>
@@ -46,7 +64,17 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
         </figure>
       ) : (
         <figure class="card tile" style={`background:${panel}`}>
-          <img src={img.src} alt={img.alt} loading="lazy" data-expand />
+          <img
+            src={img.src}
+            srcset={img.src2x ? `${img.src} 1x, ${img.src2x} 2x` : undefined}
+            alt={img.alt}
+            width={img.width}
+            height={img.height}
+            loading="lazy"
+            data-expand
+            data-full={img.src2x ?? img.src}
+          />
+          {img.caption && <figcaption class="lbl">{img.caption}</figcaption>}
         </figure>
       ),
     )}
@@ -82,7 +110,8 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     overflow: hidden;
     box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
   }
-  .card img[data-expand] { cursor: zoom-in; }
+  .card img[data-expand], .card video[data-expand-video] { cursor: zoom-in; }
+  .card figcaption { margin-top: 10px; text-align: center; }
 
   .phone {
     width: 148px;
@@ -101,11 +130,13 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
   }
   .tile img, .tile video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
-  .tile video { width: 100%; }
+  .tile video { width: 100%; background: #000; }
+  .tile:has(figcaption) img, .tile:has(figcaption) video { max-height: calc(100% - 28px); }
 
   .brand {
     width: 148px;
@@ -122,7 +153,7 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
   }
   .brand .icon { width: 80px; height: 80px; border-radius: 18px; background: #fff; object-fit: cover; }
   .brand .lockup { width: 112px; filter: brightness(0) invert(1); }
-  .brand figcaption { color: rgba(255, 255, 255, 0.6); font-size: 10px; }
+  .brand figcaption { color: rgba(255, 255, 255, 0.6); font-size: 10px; margin-top: 0; }
 
   @media (min-width: 56rem) {
     .track { gap: 20px; padding: 8px 4px 16px; margin-inline: 0; scroll-padding-inline: 4px; }
@@ -171,13 +202,15 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     cursor: zoom-out;
   }
   .lightbox.open { display: flex; }
-  .lightbox img {
+  .lightbox img, .lightbox video {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
     border-radius: 8px;
     box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
   }
+  .lightbox img[hidden], .lightbox video[hidden] { display: none; }
+  .lightbox video { width: min(100%, 1440px); background: #000; cursor: default; }
   .lightbox-close {
     position: absolute;
     top: 16px;
@@ -194,6 +227,8 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
 </style>
 
 <script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   // ---- Filmstrip: counter + arrows over native scroll ----
   for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
     const track = gallery.querySelector<HTMLElement>('[data-track]');
@@ -204,6 +239,7 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     const cards = Array.from(track.children) as HTMLElement[];
     const n = cards.length;
     const padLeft = () => parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    const slideVideos = Array.from(gallery.querySelectorAll<HTMLVideoElement>('[data-slide-video]'));
 
     // Indices of cards that are entirely inside the viewport.
     const visible = (): number[] => {
@@ -217,10 +253,21 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     };
     let last: number[] = [0];
     const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    const syncVideos = () => {
+      const v = visible().length ? visible() : last;
+      slideVideos.forEach((video) => {
+        const card = video.closest('.card');
+        const idx = card ? cards.indexOf(card as HTMLElement) : -1;
+        const active = idx >= 0 && v.includes(idx) && !document.querySelector('.lightbox.open');
+        if (active && !reduceMotion.matches) video.play().catch(() => {});
+        else video.pause();
+      });
+    };
     const update = () => {
       const v = visible();
       if (v.length) last = v;
       controls.hidden = n < 2 || track.scrollWidth <= track.clientWidth + 2;
+      syncVideos();
     };
     const scrollToCard = (i: number) => {
       const t = track.getBoundingClientRect();
@@ -249,36 +296,73 @@ const { images, panel = 'var(--surface)', size = 'panel' } = Astro.props;
     track.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
+    reduceMotion.addEventListener('change', syncVideos);
     update();
   }
 
   // ---- Lightbox: one overlay for the whole page ----
-  const expandables = document.querySelectorAll<HTMLImageElement>('[data-expand]');
+  const expandables = document.querySelectorAll<HTMLElement>('[data-expand], [data-expand-video]');
   if (expandables.length) {
     const box = document.createElement('div');
     box.className = 'lightbox';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<img alt=""><button type="button" class="lightbox-close" aria-label="Close">✕</button>';
+    box.innerHTML = '<img alt=""><video controls playsinline hidden></video><button type="button" class="lightbox-close" aria-label="Close">✕</button>';
     document.body.appendChild(box);
     const big = box.querySelector('img') as HTMLImageElement;
+    const bigVideo = box.querySelector('video') as HTMLVideoElement;
     let opener: HTMLElement | null = null;
     const close = () => {
       box.classList.remove('open');
       big.src = '';
+      big.hidden = false;
+      bigVideo.pause();
+      bigVideo.removeAttribute('src');
+      bigVideo.load();
+      bigVideo.hidden = true;
       document.body.style.overflow = '';
       opener?.focus();
+      document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+        gallery.querySelector('[data-track]')?.dispatchEvent(new Event('scroll'));
+      });
     };
-    const open = (img: HTMLImageElement) => {
+    const openImage = (img: HTMLImageElement) => {
       opener = img;
-      big.src = img.currentSrc || img.src;
+      bigVideo.pause();
+      bigVideo.hidden = true;
+      big.hidden = false;
+      big.src = img.dataset.full || img.currentSrc || img.src;
       big.alt = img.alt;
       box.classList.add('open');
       document.body.style.overflow = 'hidden';
       (box.querySelector('button') as HTMLButtonElement).focus();
     };
-    expandables.forEach((img) => img.addEventListener('click', () => open(img)));
-    box.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('open')) close(); });
+    const openVideo = (video: HTMLVideoElement) => {
+      opener = video;
+      video.pause();
+      big.hidden = true;
+      big.src = '';
+      bigVideo.hidden = false;
+      bigVideo.src = video.dataset.full || video.currentSrc || video.src;
+      bigVideo.poster = video.poster;
+      bigVideo.currentTime = video.currentTime;
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      bigVideo.play().catch(() => {});
+      (box.querySelector('button') as HTMLButtonElement).focus();
+    };
+    expandables.forEach((el) => {
+      el.addEventListener('click', () => {
+        if (el instanceof HTMLVideoElement) openVideo(el);
+        else if (el instanceof HTMLImageElement) openImage(el);
+      });
+    });
+    box.addEventListener('click', (e) => {
+      if (e.target === bigVideo) return;
+      close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && box.classList.contains('open')) close();
+    });
   }
 </script>
